@@ -168,7 +168,6 @@ export const fetchYahoo = async (symbol, store) => {
     }
     const resultYahoo = jsonYahoo?.chart?.result?.[0];
     const meta = resultYahoo?.meta;
-    console.log(meta);
     if (!meta) return null;
     const timestamps = resultYahoo?.timestamp || [];
     const closes = resultYahoo?.indicators?.quote?.[0]?.close || [];
