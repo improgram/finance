@@ -207,11 +207,9 @@ h2 {
         linear-gradient(
             180deg,
             #7ee8ff 0%,
-            #8cffc1 8%,
-            #ffd27d 15%,
-            #F8F9FA 25%,
-            #111 45%,
-            #000 100%
+            #8cffc1 35%,
+            #ffd27d 70%,
+            #f8f9fa 100% /* Termina em um off-white em vez de preto */
         );
     -webkit-background-clip:text;
     -webkit-text-fill-color:transparent;
