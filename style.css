@@ -204,13 +204,12 @@ h2 {
     font-weight: 900;
     text-transform: uppercase;
 
-    /* Nova cor */
-    color: #FFFFFF;
+    /* Tom de dourado/amarelo de alta visibilidade */
+    color: #FFC107;
 
-    /* Sombra sutil apenas para dar profundidade, sem poluição */
-    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
 
-    /* Removidos os gradientes complexos, strokes e filtros antigos */
+    /* Limpando os excessos antigos */
     -webkit-background-clip: initial;
     -webkit-text-fill-color: initial;
     -webkit-text-stroke: none;
