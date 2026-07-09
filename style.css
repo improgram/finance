@@ -198,26 +198,23 @@ body {
 h2 {
     text-align: center;
     margin-top: 40px;
-    position:relative;
-    overflow:hidden;
-    font-family:Arial, sans-serif;
-    font-weight:900;
-    text-transform:uppercase;
-    background:
-        linear-gradient(
-            180deg,
-            #ffd27d 0%,
-            #8cffc1 50%,
-            #7ee8ff 100%
-        );
-    -webkit-background-clip:text;
-    -webkit-text-fill-color:transparent;
-    text-shadow:
-        0 1px 0 #888,
-        0 2px 3px #F8F9FA,
-        0 6px 12px rgba(0,0,0,.7);
-    -webkit-text-stroke:2px #222;
-    filter: contrast(1.2);
+    position: relative;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+    font-weight: 900;
+    text-transform: uppercase;
+
+    /* Nova cor */
+    color: #FFFFFF;
+
+    /* Sombra sutil apenas para dar profundidade, sem poluição */
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+
+    /* Removidos os gradientes complexos, strokes e filtros antigos */
+    -webkit-background-clip: initial;
+    -webkit-text-fill-color: initial;
+    -webkit-text-stroke: none;
+    filter: none;
 }
 
 .subtitulo::after {
