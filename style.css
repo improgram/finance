@@ -196,7 +196,7 @@ body {
 /* FiM do Submenu */
 
 h2 {
-    text-align: center;
+   text-align: center;
     margin-top: 40px;
     position: relative;
     overflow: hidden;
@@ -204,12 +204,11 @@ h2 {
     font-weight: 900;
     text-transform: uppercase;
 
-    /* Tom de dourado/amarelo de alta visibilidade */
-    color: #FFC107;
+    /* Substitua pelo código hexadecimal exato da sua barra se souber */
+    color: #7EE8FF;
 
     text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
 
-    /* Limpando os excessos antigos */
     -webkit-background-clip: initial;
     -webkit-text-fill-color: initial;
     -webkit-text-stroke: none;
