@@ -49,7 +49,15 @@ export async function getTickers (store) {
   // Cria automaticamente o tickers-list se não existir
   if (!tickers.length) {
     console.warn("⚠️ tickers vazia → inicializando padrão");
-    const fallback = sanitizeTickers( ["BBDC4", "IRFM11"] );
+    const fallback = sanitizeTickers( [
+      "ALPA4", "ASAI3", "AUPO11", "BBDC4", "BOVA11", "BSHY39",
+      "BTER11", "B5P211", "CAML3", "CHIP11", "CMIN3", "DXCO3",
+      "GRND3", "GOAT11", "HAPV3", "IMAB11", "IRFM11", "ITUB4",
+      "IVVB11", "JALL3", "KLBN4", "NASD11", "NBIT11", "PACB11",
+      "RAIL3", "ROXO34", "SIMH3", "SLCE3", "SMAL11", "SOLH11",
+      "USDB11", "VIVT3", "5PRE11"
+    ]);
+
     // 🔥 bootstrap automático (uma única vez na prática)
     await safeSet(store, "tickers-list", fallback);
     return fallback.slice(0, MAX_ITEMS);
