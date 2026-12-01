@@ -6,7 +6,7 @@
 //  Acionado apenas quando o Frontend faz o pedido
 
 import { getStore } from "@netlify/blobs";
-import { STORE_NAME } from "../../helpers/constants.js";
+import { STORE_NAME, ETF_INFO } from "../../helpers/constants.js";
 
 // ---------
 const HEADERS = {
@@ -29,7 +29,7 @@ const jsonResponse = (data, status = 200) =>
   new Response(JSON.stringify(data, null, 2), { status, headers: HEADERS });
 
 
-// ------------ LÓGICA DE NORMALIZAÇÃO  ---
+// ------------ LÓGICA DE NORMALIZAÇÃO ---
 const safeParse = (raw) => {
   if (!raw) return null;
 
@@ -41,13 +41,14 @@ const safeParse = (raw) => {
     }
   }
 
-   if (typeof raw === "string") {
+  if (typeof raw === "string") {
     try {
       return JSON.parse(raw);
     } catch {
       return null;
     }
   }
+
   // aceitar objetos e evitar lixo
   if (typeof raw === "object" && raw !== null) {
     if ("data" in raw || "updatedAt" in raw) {
@@ -85,14 +86,23 @@ export default async () => {
       });
     }
 
-    const isETF = (s) => typeof s === "string" && s.endsWith("11");
-    const safeSort = (a, b) => (a?.symbol || "").localeCompare(b?.symbol || "");
+    // Classificação explícita: ETF_INFO é a referência dos ETFs
+    const isETF = (symbol) =>
+      Object.prototype.hasOwnProperty.call(ETF_INFO, symbol);
+
+    const safeSort = (a, b) =>
+      (a?.symbol || "").localeCompare(b?.symbol || "");
 
     const etfs = safeData.filter(i => isETF(i.symbol));
     const acoes = safeData.filter(i => !isETF(i.symbol));
 
     etfs.sort(safeSort);
     acoes.sort(safeSort);
+
+    console.log("📊 CLASSIFICAÇÃO:", {
+      etfs: etfs.map(i => i.symbol),
+      acoes: acoes.map(i => i.symbol)
+    });
 
     return jsonResponse({
       data: { etfs, acoes },
@@ -113,3 +123,5 @@ export default async () => {
     }, 500);
   }
 };
+
+// Fim do get-quotes
