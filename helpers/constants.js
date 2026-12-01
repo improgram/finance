@@ -27,6 +27,7 @@ export const ETF_INFO = {
     PACB11: { description: "Inflação (NTN-B) prazo Longo 2050 / 2060" },
     POSB11: { description: "Tesouro Selic (99%) e NTN-B 2060 (1%)" },
     SMAL11: { description: "Empresas de menor capitalização e alto potencial de crescimento"},
+    SOLH11: { description: "Indice Nasdaq Criptomoeda Solana" },
     USDB11: { description: "Dolar x Real: renda fixa EUA prazo + 1 ano"},
     "5PRE11": { description: "Pré-fixado NTN-F 2033/2035 e LTN 29/30/32" }
 };
