@@ -1,6 +1,6 @@
-
 import { safeGet, safeSet } from "./storage.js";
 import { MAX_ITEMS, TICKER_REGEX } from "./constants.js";
+import { normalizeStorage } from "./helpers.js";
 
 // -- LIMPEZA NO BOOT
 export const sanitizeTickers = (list) => {
@@ -25,6 +25,83 @@ export const safeParseTickers = (raw) => {
     }
   }
   return [];
+};
+
+
+// ==================================================
+// NOVA FUNÇÃO: SINCRONIZAÇÃO DO SNAPSHOT
+// ==================================================
+
+const SNAP_KEY = "last-valid-snapshot";
+const SNAP_VERSION_KEY = "snapshot-tickers-version";
+
+export const syncSnapshotTickers = async (store, tickers) => {
+
+  if (!Array.isArray(tickers) || !tickers.length) {
+    console.warn("⚠️ sincronização cancelada: tickers vazios");
+    return false;
+  }
+
+  // Assinatura da composição, independente da ordem
+  const version = JSON.stringify([...tickers].sort());
+
+  const previousVersion = await safeGet(store, SNAP_VERSION_KEY);
+
+  // Nenhuma mudança na composição
+  if (previousVersion === version) {
+    console.log("✅ SNAPSHOT: composição já sincronizada");
+    return false;
+  }
+
+  console.log("🔄 SNAPSHOT: mudança na composição detectada");
+
+  const snapshot = await safeGet(store, SNAP_KEY);
+
+  if (snapshot) {
+
+    const snapshotData = normalizeStorage(snapshot).data;
+
+    if (!Array.isArray(snapshotData)) {
+      throw new Error("Estrutura inválida no last-valid-snapshot");
+    }
+
+    const validTickers = new Set(tickers);
+
+    const cleaned = snapshotData.filter(item =>
+      item?.symbol &&
+      validTickers.has(
+        String(item.symbol).trim().toUpperCase()
+      )
+    );
+
+    const removed = snapshotData.length - cleaned.length;
+
+    // Só grava se realmente houver remoção
+    if (removed > 0) {
+
+      await safeSet(store, SNAP_KEY, {
+        ...snapshot,
+        data: cleaned,
+        updatedAt: Date.now()
+      });
+
+      console.log("🧹 SNAPSHOT LIMPO:", {
+        antes: snapshotData.length,
+        depois: cleaned.length,
+        removidos: removed
+      });
+
+    } else {
+      console.log("✅ SNAPSHOT: nenhum ativo antigo encontrado");
+    }
+  }
+
+  // Registrar versão somente após concluir a sincronização
+  await safeSet(store, SNAP_VERSION_KEY, version);
+
+  console.log("📌 SNAPSHOT VERSION ATUALIZADA");
+
+  return true;
 };
 
 
@@ -60,9 +137,19 @@ export async function getTickers (store) {
 
     // 🔥 bootstrap automático (uma única vez na prática)
     await safeSet(store, "tickers-list", fallback);
-    return fallback.slice(0, MAX_ITEMS);
+
+    // Retorna a lista limitada, mantendo a sincronização
+    const result = fallback.slice(0, MAX_ITEMS);
+    await syncSnapshotTickers(store, result);
+    return result;
   }
-  return tickers.slice(0, MAX_ITEMS);
+
+  const result = tickers.slice(0, MAX_ITEMS);
+
+  // NOVO: sincronização automática do snapshot
+  await syncSnapshotTickers(store, result);
+
+  return result;
 };
 
 
@@ -76,6 +163,10 @@ export const updateTickersList = async (store, tickers) => {
     throw new Error("🚨 tickers-list inválida após limpeza");
   }
   await safeSet(store, "tickers-list", clean);
+
+  // NOVO: sincronização imediata após alteração
+  await syncSnapshotTickers(store, clean.slice(0, MAX_ITEMS));
+
   console.log("📦 tickers-list atualizada:", clean.length);
 };
 
